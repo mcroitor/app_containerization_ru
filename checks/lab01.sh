@@ -9,4 +9,4 @@ require_file site/static/styles.css
 require_file site/static/about.html
 require_file site/static/contacts.html
 
-pass "lab01 checks passed"
+finish_static "lab01"

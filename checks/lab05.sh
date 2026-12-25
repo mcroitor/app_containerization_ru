@@ -5,7 +5,11 @@ require_file docker/backend/Dockerfile
 require_file docker/backend/Dockerfile.raw
 require_file docker/backend/php.ini
 require_file site/app/index.php
-require_contains docker/backend/Dockerfile "pdo_mysql"
-require_image mysite-backend:dev
 
-pass "lab05 checks passed"
+if [ "${CHECK_RUNTIME:-1}" = "1" ]; then
+    check_php_extension mysite-backend:dev pdo_mysql
+else
+    skip_runtime
+fi
+
+finish_static "lab05"

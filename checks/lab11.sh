@@ -14,6 +14,18 @@ check_compose_config
 if [ "${CHECK_RUNTIME:-1}" = "1" ]; then
     check_http_pages
     check_db_count
+
+    backend_id="$(compose ps -q backend)"
+    database_id="$(compose ps -q database)"
+    [ -n "${backend_id}" ] || fail "backend container is not running"
+    [ -n "${database_id}" ] || fail "database container is not running"
+
+    check_container_env_present "${backend_id}" DB_PASSWORD_FILE
+    check_container_env_absent "${backend_id}" DB_PASSWORD
+    check_container_env_present "${database_id}" MYSQL_PASSWORD_FILE
+    check_container_env_absent "${database_id}" MYSQL_PASSWORD
+else
+    skip_runtime
 fi
 
-pass "lab11 checks passed"
+finish_runtime "lab11"

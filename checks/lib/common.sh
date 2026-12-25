@@ -14,6 +14,22 @@ pass() {
     printf 'OK: %s\n' "$*"
 }
 
+skip_runtime() {
+    printf 'SKIP: runtime checks disabled\n'
+}
+
+finish_static() {
+    printf 'OK: %s static checks passed\n' "$1"
+}
+
+finish_runtime() {
+    if [ "${CHECK_RUNTIME:-1}" = "0" ]; then
+        printf 'OK: %s static checks passed\n' "$1"
+    else
+        printf 'OK: %s runtime checks passed\n' "$1"
+    fi
+}
+
 require_file() {
     [ -f "${PROJECT_DIR}/$1" ] || fail "missing file: $1"
 }
@@ -45,7 +61,9 @@ require_git_tag() {
 
 require_no_tracked_secrets() {
     local tracked
-    tracked="$(git -C "${PROJECT_DIR}" ls-files 'secrets/*.txt' 2>/dev/null || true)"
+    if ! tracked="$(git -C "${PROJECT_DIR}" ls-files 'secrets/*.txt' '.env' 2>&1)"; then
+        fail "cannot check Git index: ${tracked}"
+    fi
     [ -z "${tracked}" ] || fail "secret files are tracked by Git: ${tracked}"
 }
 
@@ -80,9 +98,10 @@ check_compose_prod_config() {
 }
 
 wait_for_http() {
-    local attempt
-    for attempt in $(seq 1 30); do
-        if curl -fsS -o /dev/null "${BASE_URL}/index.php?page=home"; then
+    local deadline=$((SECONDS + 30))
+    while [ "${SECONDS}" -lt "${deadline}" ]; do
+        if curl --connect-timeout 2 --max-time 5 -fsS -o /dev/null \
+            "${BASE_URL}/index.php?page=home"; then
             return 0
         fi
         sleep 2
@@ -94,34 +113,55 @@ check_http_pages() {
     require_curl
     wait_for_http || fail "frontend is not available at ${BASE_URL}"
 
-    local page body
-    for page in home about contacts; do
-        body="$(curl -fsS "${BASE_URL}/index.php?page=${page}")" \
+    check_page() {
+        local page="$1"
+        local marker="$2"
+        local body
+        body="$(curl --connect-timeout 2 --max-time 5 -fsS \
+            "${BASE_URL}/index.php?page=${page}")" \
             || fail "page ${page} is not available"
-        printf '%s' "${body}" | grep -q 'class="container"' \
-            || fail "page ${page} is not rendered"
-    done
+        printf '%s' "${body}" | grep -qF -- "${marker}" \
+            || fail "page ${page} does not contain expected marker"
+    }
+
+    check_page home "Добро пожаловать"
+    check_page about "О курсе"
+    check_page contacts "Контакты"
 
     local code
-    code="$(curl -sS -o /dev/null -w '%{http_code}' "${BASE_URL}/index.php?page=missing-page")"
+    code="$(curl --connect-timeout 2 --max-time 5 -sS -o /dev/null \
+        -w '%{http_code}' "${BASE_URL}/index.php?page=missing-page")"
     [ "${code}" = "404" ] || fail "missing page returned HTTP ${code}, expected 404"
 
-    pass "HTTP pages and 404 handling"
+    pass "HTTP pages, distinct markers and 404 handling"
 }
 
 check_db_count() {
     require_docker
 
-    local password="${DB_PASSWORD:-app_password}"
-    local user="${DB_USER:-app}"
-    local name="${DB_NAME:-mysite}"
+    local cid envs name user password password_file
+    cid="$(compose ps -q database)" || fail "cannot find database container"
+    [ -n "${cid}" ] || fail "database container is not running"
 
-    if [ -f "${PROJECT_DIR}/secrets/db_password.txt" ]; then
-        password="$(tr -d '\r\n' < "${PROJECT_DIR}/secrets/db_password.txt")"
+    envs="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "${cid}")" \
+        || fail "cannot inspect database container"
+
+    name="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_DATABASE=//p' | head -n1)"
+    user="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_USER=//p' | head -n1)"
+    password="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_PASSWORD=//p' | head -n1)"
+    password_file="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_PASSWORD_FILE=//p' | head -n1)"
+
+    if [ -n "${password_file}" ]; then
+        password="$(MSYS_NO_PATHCONV=1 docker exec "${cid}" cat "${password_file}" 2>/dev/null | tr -d '\r\n')" \
+            || fail "cannot read database password file"
     fi
 
+    [ -n "${name}" ] || fail "MYSQL_DATABASE is not configured"
+    [ -n "${user}" ] || fail "MYSQL_USER is not configured"
+    [ -n "${password}" ] || fail "database password is not configured"
+
     local count
-    count="$(compose exec -T -e "MYSQL_PWD=${password}" database mariadb \
+    count="$(MSYS_NO_PATHCONV=1 docker exec -e "MYSQL_PWD=${password}" "${cid}" mariadb \
         -u"${user}" -N -B "${name}" -e 'SELECT COUNT(*) FROM pages;' 2>/dev/null | tr -d '\r')" \
         || fail "cannot query MariaDB"
 
@@ -129,15 +169,121 @@ check_db_count() {
     pass "MariaDB contains ${count} pages"
 }
 
+check_smoke_tests() {
+    require_file tests/smoke.sh
+    (cd "${PROJECT_DIR}" && BASE_URL="${BASE_URL}" bash tests/smoke.sh) \
+        || fail "smoke tests failed"
+    pass "smoke tests"
+}
+
 check_php_tests() {
-    if [ -f "${PROJECT_DIR}/tests/tests.php" ]; then
-        MSYS_NO_PATHCONV=1 compose exec -T backend php /var/www/tests/tests.php \
-            || fail "PHP tests failed"
-        pass "PHP tests"
+    local required="${1:-0}"
+
+    if [ ! -f "${PROJECT_DIR}/tests/tests.php" ]; then
+        [ "${required}" = "0" ] || fail "missing file: tests/tests.php"
+        return
     fi
+
+    MSYS_NO_PATHCONV=1 compose exec -T backend php /var/www/tests/tests.php \
+        || fail "PHP tests failed"
+    pass "PHP tests"
 }
 
 require_image() {
     require_docker
     docker image inspect "$1" >/dev/null 2>&1 || fail "missing Docker image: $1"
+}
+
+check_image_http() {
+    local image="$1"
+    require_image "${image}"
+    require_curl
+
+    local cid port attempt
+    cid="$(docker run -d --rm -P "${image}")" || fail "cannot start image: ${image}"
+
+    for attempt in $(seq 1 15); do
+        port="$(docker port "${cid}" 80/tcp 2>/dev/null | head -n1 | sed 's/.*://')"
+        [ -n "${port}" ] && break
+        sleep 1
+    done
+
+    if [ -z "${port}" ]; then
+        docker rm -f "${cid}" >/dev/null 2>&1 || true
+        fail "cannot determine published port for ${image}"
+    fi
+
+    local ok=0
+    for attempt in $(seq 1 15); do
+        if curl --connect-timeout 2 --max-time 5 -fsS \
+            "http://localhost:${port}/" >/dev/null; then
+            ok=1
+            break
+        fi
+        sleep 1
+    done
+
+    if [ "${ok}" -ne 1 ]; then
+        docker rm -f "${cid}" >/dev/null 2>&1 || true
+        fail "image ${image} does not answer HTTP"
+    fi
+
+    docker rm -f "${cid}" >/dev/null 2>&1 || true
+    pass "image ${image} answers HTTP"
+}
+
+check_php_extension() {
+    local image="$1"
+    local extension="$2"
+    require_image "${image}"
+
+    docker run --rm "${image}" php -r \
+        "exit(extension_loaded('${extension}') ? 0 : 1);" \
+        || fail "extension ${extension} is not loaded in ${image}"
+
+    pass "extension ${extension} is loaded in ${image}"
+}
+
+check_named_container() {
+    local name="$1"
+    docker ps --filter "name=^${name}$" --format '{{.Names}}' | grep -q . \
+        || fail "container is not running: ${name}"
+    pass "container is running: ${name}"
+}
+
+check_container_port() {
+    local name="$1"
+    local port="$2"
+    docker inspect "${name}" --format '{{json .NetworkSettings.Ports}}' \
+        | grep -qF "${port}" \
+        || fail "container ${name} does not publish ${port}"
+    pass "container ${name} publishes ${port}"
+}
+
+check_container_mount() {
+    local name="$1"
+    local destination="$2"
+    docker inspect "${name}" --format '{{json .Mounts}}' \
+        | grep -qF "${destination}" \
+        || fail "container ${name} has no mount to ${destination}"
+    pass "container ${name} mounts ${destination}"
+}
+
+check_container_env_absent() {
+    local name="$1"
+    local variable="$2"
+    if docker inspect "${name}" --format '{{range .Config.Env}}{{println .}}{{end}}' \
+        | grep -q "^${variable}="; then
+        fail "container ${name} exposes ${variable} in environment"
+    fi
+    pass "container ${name} does not expose ${variable}"
+}
+
+check_container_env_present() {
+    local name="$1"
+    local variable="$2"
+    docker inspect "${name}" --format '{{range .Config.Env}}{{println .}}{{end}}' \
+        | grep -q "^${variable}=" \
+        || fail "container ${name} has no ${variable}"
+    pass "container ${name} has ${variable}"
 }

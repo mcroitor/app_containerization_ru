@@ -7,4 +7,10 @@ require_file docker/nginx/default.conf
 require_contains docker/nginx/default.conf "fastcgi_pass backend:9000"
 require_not_exists site/static/index.html
 
-pass "lab06 checks passed"
+if [ "${CHECK_RUNTIME:-1}" = "1" ]; then
+    check_http_pages
+else
+    skip_runtime
+fi
+
+finish_static "lab06"
