@@ -51,7 +51,6 @@ jobs:
     steps:
       - uses: actions/checkout@v4
       - run: cp .env.example .env
-      - run: bash scripts/init-secrets.sh
       - run: docker compose up -d --build
       - run: bash tests/smoke.sh
       - run: docker compose exec -T backend php /var/www/tests/tests.php
@@ -74,8 +73,14 @@ jobs:
           registry: ghcr.io
           username: ${{ github.actor }}
           password: ${{ secrets.GITHUB_TOKEN }}
-      # TODO: собрать и опубликовать mysite-nginx
-      # TODO: собрать и опубликовать mysite-backend
+      - uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/nginx/Dockerfile
+          push: true
+          tags: ghcr.io/${{ github.repository_owner }}/mysite-nginx:${{ github.sha }}
+      # TODO: аналогичный шаг для mysite-backend
+      # TODO: добавить semver-тег для релизного тега
 ```
 
 Для публикации используйте `docker/build-push-action@v6` и имена пакетов:
@@ -86,6 +91,28 @@ ghcr.io/<owner>/mysite-backend
 ```
 
 Оба образа должны иметь одинаковый тег версии. В `main` используйте тег по SHA, для релизного тега — semver и SHA.
+
+На этом этапе файловые секреты ещё не используются. Шаг подготовки секретов появится в Lab11; в Lab09 достаточно `.env`.
+
+Job `publish` собирает образы повторно после `test`. Это допустимое учебное упрощение, но проверенные и опубликованные образы не гарантируют побайтовую идентичность. Версии зависимостей фиксируются в `versions.env`.
+
+### Работа с Pull Request
+
+```bash
+git checkout -b lab09
+git add .
+git commit -m "Add CI workflow"
+git push -u origin lab09
+```
+
+Создайте Pull Request в `main`, дождитесь успешного `test`, затем выполните слияние. После слияния обновите локальную ветку:
+
+```bash
+git checkout main
+git pull origin main
+```
+
+Публикация в GHCR выполняется только для `main` или релизного тега, не для PR.
 
 ### Авторизация и permissions
 

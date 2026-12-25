@@ -42,17 +42,21 @@ docker logs mysite-nginx
 docker exec -it mysite-nginx sh
 ```
 
-5. Остановите, запустите, удалите и снова запустите контейнер:
+5. Остановите, запустите и удалите контейнер:
 
 ```bash
 docker stop mysite-nginx
 docker start mysite-nginx
 docker rm -f mysite-nginx
-./scripts/run-nginx.sh
 ```
 
 6. Оформите повторяемую команду в `scripts/run-nginx.sh`.
-7. Убедитесь, что после повторного запуска контейнер работает и порт опубликован.
+7. Запустите контейнер через сценарий и убедитесь, что он работает:
+
+```bash
+./scripts/run-nginx.sh
+docker ps --filter name=mysite-nginx
+```
 
 ## Индивидуальное задание
 
@@ -77,8 +81,8 @@ docker rm -f mysite-nginx
 
 ## Дополнительные задания
 
-- передайте переменную окружения;
-- настройте ограничение памяти.
+- настройте ограничение памяти;
+- добавьте `HEALTHCHECK`.
 
 ## Заготовка
 

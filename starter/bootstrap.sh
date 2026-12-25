@@ -2,34 +2,41 @@
 set -euo pipefail
 
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 LAB="${1:-}"
 DEST="${2:-}"
 
 if [ -z "${LAB}" ] || [ -z "${DEST}" ]; then
-    printf 'usage: %s lab02..lab12 <destination>\n' "$0" >&2
+    printf 'usage: %s labNN <existing-project-dir>\n' "$0" >&2
     exit 2
 fi
 
-case "${LAB}" in
-    lab02) TAG="checkpoint-lab01" ;;
-    lab03) TAG="checkpoint-lab02" ;;
-    lab04) TAG="checkpoint-lab03" ;;
-    lab05) TAG="checkpoint-lab04" ;;
-    lab06) TAG="checkpoint-lab05" ;;
-    lab07) TAG="checkpoint-lab06" ;;
-    lab08) TAG="checkpoint-lab07" ;;
-    lab09) TAG="checkpoint-lab08" ;;
-    lab10) TAG="checkpoint-lab09" ;;
-    lab11) TAG="checkpoint-lab10" ;;
-    lab12) TAG="checkpoint-lab11" ;;
-    *)
-        printf 'unsupported lab: %s\n' "${LAB}" >&2
-        exit 2
-        ;;
-esac
+OVERLAY_DIR="${SCRIPT_DIR}/${LAB}/files"
+
+if [ ! -d "${OVERLAY_DIR}" ]; then
+    printf 'No additional starter files for %s\n' "${LAB}"
+    exit 0
+fi
 
 mkdir -p "${DEST}"
-git -C "${ROOT_DIR}/reference/mysite" archive "${TAG}" | tar -x -C "${DEST}"
 
-printf 'Starter %s (%s) extracted to %s\n' "${LAB}" "${TAG}" "${DEST}"
+copied=0
+skipped=0
+
+while IFS= read -r -d '' source; do
+    relative="${source#${OVERLAY_DIR}/}"
+    target="${DEST}/${relative}"
+
+    if [ -e "${target}" ]; then
+        printf 'skip existing: %s\n' "${relative}"
+        skipped=$((skipped + 1))
+        continue
+    fi
+
+    mkdir -p "$(dirname "${target}")"
+    cp "${source}" "${target}"
+    printf 'added: %s\n' "${relative}"
+    copied=$((copied + 1))
+done < <(find "${OVERLAY_DIR}" -type f -print0)
+
+printf 'Starter %s: added %d file(s), skipped %d existing file(s)\n' \
+    "${LAB}" "${copied}" "${skipped}"

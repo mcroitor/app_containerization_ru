@@ -52,8 +52,7 @@ services:
     depends_on:
       - backend
     networks:
-      - frontend
-      - backend
+      - internal
 
   backend:
     build:
@@ -69,7 +68,7 @@ services:
     depends_on:
       - database
     networks:
-      - backend
+      - internal
 
   database:
     image: ${MARIADB_IMAGE:-mariadb:11.4.14}
@@ -83,11 +82,10 @@ services:
       - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
       - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     networks:
-      - backend
+      - internal
 
 networks:
-  frontend: {}
-  backend: {}
+  internal: {}
 
 volumes:
   db_data: {}
@@ -98,8 +96,10 @@ volumes:
 ### Проверка сохранности данных
 
 ```bash
+docker compose up -d
+until docker compose exec -T database mariadb-admin ping -h 127.0.0.1 -uroot -proot_password --silent; do sleep 2; done
 docker compose exec -T database mariadb -uapp -papp_password mysite \
-  -e "INSERT INTO pages (slug, title, content) VALUES ('persistence', 'Persistence', 'Saved');"
+  -e "INSERT INTO pages (slug, title, content) VALUES ('persistence', 'Persistence', 'Saved') ON DUPLICATE KEY UPDATE title = VALUES(title), content = VALUES(content);"
 
 docker compose down
 docker compose up -d

@@ -25,14 +25,21 @@
 1. Настройте backend-контейнер для запуска от `www-data`:
 
 ```dockerfile
-RUN chown -R www-data:www-data /var/www/html
+RUN mkdir -p /var/www/html/uploads \
+    && chown -R www-data:www-data /var/www/html/uploads
 USER www-data
 ```
+
+Дайте пользователю права только на каталоги, которые действительно должны быть записываемыми. Исходный код приложения должен оставаться доступным только для чтения.
+
+Проверьте, что `www-data` может читать `/run/secrets`, писать в необходимые временные каталоги и что PHP-FPM запускается без root. Если конкретная конфигурация требует root для master-процесса, задокументируйте исключение.
 
 2. Соберите оба образа локально и проверьте приложение.
 3. Создайте `compose.prod.yaml` с опубликованными образами:
 
 ```yaml
+name: mysite
+
 services:
   frontend:
     image: ghcr.io/<owner>/mysite-nginx:v1.0.0
@@ -62,8 +69,25 @@ services:
     secrets: [db_password, db_root_password]
     volumes:
       - db_data:/var/lib/mysql
+      - ./sql/schema.sql:/docker-entrypoint-initdb.d/01-schema.sql:ro
+      - ./sql/seed.sql:/docker-entrypoint-initdb.d/02-seed.sql:ro
     networks: [backend]
+
+secrets:
+  db_password:
+    file: ./secrets/db_password.txt
+  db_root_password:
+    file: ./secrets/db_root_password.txt
+
+networks:
+  frontend: {}
+  backend: {}
+
+volumes:
+  db_data: {}
 ```
+
+SQL-скрипты инициализации не являются bind mount исходного кода приложения и нужны для чистого развёртывания. Без них на новом томе не появится таблица `pages`.
 
 4. Исключите bind mounts исходного кода и статических файлов.
 5. Подготовьте `README.md`, `docs/architecture.md`, `docs/runbook.md`.
@@ -129,11 +153,10 @@ CHECK_RUNTIME=0 ./check.sh lab12
 
 ## Завершение работы
 
+Все изменения должны быть зафиксированы и включены в тег `v1.0.0` до публикации. Если после создания тега появились новые изменения, создайте новый тег версии.
+
 ```bash
-git add .
-git commit -m "Complete lab12"
-git push origin main
-git push origin v1.0.0
+docker compose -f compose.prod.yaml down
 ```
 
-После проверки остановите production через `docker compose -f compose.prod.yaml down`, не удаляя том `db_data`.
+Том `db_data` при этом сохраняется.
