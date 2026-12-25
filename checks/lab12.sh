@@ -19,9 +19,12 @@ if printf '%s' "${prod_config}" | grep -q 'build:'; then
     fail "compose.prod.yaml must not build images"
 fi
 
-if printf '%s' "${prod_config}" | grep -qE 'type: bind|source: .*site'; then
-    fail "compose.prod.yaml contains a source bind mount"
+if printf '%s' "${prod_config}" | grep -qE 'source: .*[/\\]site[/\\](app|static|templates)([/\\]|$)'; then
+    fail "compose.prod.yaml mounts application source code"
 fi
+
+printf '%s' "${prod_config}" | grep -q 'docker-entrypoint-initdb.d' \
+    || fail "compose.prod.yaml does not initialize MariaDB from sql/"
 
 nginx_tag="$(printf '%s\n' "${prod_config}" | sed -n 's/.*mysite-nginx:\([^ ]*\).*/\1/p' | head -n1)"
 backend_tag="$(printf '%s\n' "${prod_config}" | sed -n 's/.*mysite-backend:\([^ ]*\).*/\1/p' | head -n1)"
