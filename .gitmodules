@@ -1,0 +1,3 @@
+[submodule "reference/mysite"]
+	path = reference/mysite
+	url = https://github.com/mcroitor/app_containerization_mysite.git
