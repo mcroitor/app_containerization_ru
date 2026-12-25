@@ -38,7 +38,7 @@
 | FR-20 | `starter/`, `reference/mysite` (submodule), `teacher/`, `checks/` | 01–12 | Проверка комплектности и разделения | в работе |
 | FR-21 | Тематические каталоги | 01–12 | Проверка структуры и ссылок | запланировано |
 | FR-22 | `README.md`, `curriculum.md` | Все | Проверка документации и ссылок | запланировано |
-| FR-23 | Корневой `check.sh`, `checks/check.sh`, `checks/lib/` | 01–12 | Положительные и отрицательные проверки | выполнено |
+| FR-23 | Корневой `check.sh`, `checks/check.sh`, `checks/lib/` | 01–12 | Положительные и отрицательные проверки | в работе |
 | FR-24 | `tests/smoke.sh` | 07–12 | Интеграционные тесты; SQL через `docker compose exec database mariadb` | выполнено |
 | FR-25 | `REVIEW_STATUS.md` | Все | Статус каждого замечания `REVIEW.md` | в работе |
 
