@@ -44,7 +44,27 @@ docker build -t mysite-nginx:dev -f docker/nginx/Dockerfile .
 docker run --rm -p 8080:80 mysite-nginx:dev
 ```
 
+Контейнер работает в foreground-режиме. Для проверки из другого терминала откройте второй терминал или запустите контейнер с `-d`:
+
+```bash
+docker run -d --name mysite-nginx -p 8080:80 mysite-nginx:dev
+curl -fsS "http://localhost:8080/"
+docker rm -f mysite-nginx
+```
+
+Убедитесь, что порт `8080` свободен после Lab02.
+
 5. Объясните, какие инструкции унаследованы от базового образа.
+
+### Использование `versions.env`
+
+```bash
+set -a
+. ./versions.env
+set +a
+docker build --build-arg "NGINX_IMAGE=${NGINX_IMAGE}" \
+  -t mysite-nginx:dev -f docker/nginx/Dockerfile .
+```
 
 ## Индивидуальное задание
 
@@ -71,3 +91,21 @@ docker run --rm -p 8080:80 mysite-nginx:dev
 
 - добавьте `LABEL` с версией;
 - сравните размер образа с базовым.
+
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+Зафиксируйте результат в Git:
+
+```bash
+git add .
+git commit -m "Complete lab03"
+git tag lab03
+git push origin main
+git push origin lab03
+```
+
+Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.

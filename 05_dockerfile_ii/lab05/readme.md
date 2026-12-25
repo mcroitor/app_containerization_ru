@@ -30,9 +30,12 @@ RUN docker-php-ext-install pdo_mysql
 WORKDIR /var/www/html
 COPY site/app/ /var/www/html/
 COPY docker/backend/php.ini /usr/local/etc/php/conf.d/zz-app.ini
+ENV APP_ENV=development
 EXPOSE 9000
 CMD ["php-fpm"]
 ```
+
+`site/app/index.php` и `docker/backend/php.ini` поставляются в заготовке. Если этих файлов нет, получите заготовку по `starter/README.md` и скопируйте каталоги `site/app` и `docker/backend`.
 
 2. Сохраните исходный вариант как `docker/backend/Dockerfile.raw`.
 3. Соберите backend-образ:
@@ -73,3 +76,21 @@ docker run --rm mysite-backend:dev php -m | grep pdo_mysql
 
 - добавьте `HEALTHCHECK`;
 - сравните размер с `php:8.4-fpm`.
+
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+Зафиксируйте результат в Git:
+
+```bash
+git add .
+git commit -m "Complete lab05"
+git tag lab05
+git push origin main
+git push origin lab05
+```
+
+Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.

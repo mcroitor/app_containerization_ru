@@ -29,7 +29,80 @@
 4. Запустите smoke- и PHP-тесты.
 5. Останавливайте workflow при ошибке тестов.
 6. Публикуйте проверенные образы в GHCR только для `main` и релизных тегов.
-7. Ограничьте публикацию доверенными событиями.
+7. Откройте Pull Request и убедитесь, что job `test` проходит.
+
+### Заготовка workflow
+
+```yaml
+name: CI
+
+on:
+  push:
+    branches: [main]
+    tags: ["v*"]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: cp .env.example .env
+      - run: bash scripts/init-secrets.sh
+      - run: docker compose up -d --build
+      - run: bash tests/smoke.sh
+      - run: docker compose exec -T backend php /var/www/tests/tests.php
+      - if: always()
+        run: docker compose down -v
+
+  publish:
+    if: github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/tags/v')
+    needs: test
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - uses: actions/checkout@v4
+      - run: cat versions.env >> "$GITHUB_ENV"
+      - uses: docker/setup-buildx-action@v3
+      - uses: docker/login-action@v3
+        with:
+          registry: ghcr.io
+          username: ${{ github.actor }}
+          password: ${{ secrets.GITHUB_TOKEN }}
+      # TODO: собрать и опубликовать mysite-nginx
+      # TODO: собрать и опубликовать mysite-backend
+```
+
+Для публикации используйте `docker/build-push-action@v6` и имена пакетов:
+
+```text
+ghcr.io/<owner>/mysite-nginx
+ghcr.io/<owner>/mysite-backend
+```
+
+Оба образа должны иметь одинаковый тег версии. В `main` используйте тег по SHA, для релизного тега — semver и SHA.
+
+### Авторизация и permissions
+
+- `GITHUB_TOKEN` доступен workflow автоматически;
+- для GHCR нужен `packages: write`;
+- не выводите токены и пароли в журналы;
+- публикуйте только после успешных тестов.
+
+### Локальный резервный сценарий
+
+Если GitHub Actions отвечает медленно, выполните эквивалентные шаги локально:
+
+```bash
+docker compose up -d --build
+bash tests/smoke.sh
+docker compose exec -T backend php /var/www/tests/tests.php
+```
 
 ## Индивидуальное задание
 
@@ -56,4 +129,18 @@
 ## Дополнительные задания
 
 - добавьте кэширование слоёв;
-- публикуйте образ по тегу версии.
+- проверьте публикацию по релизному тегу.
+
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+```bash
+git add .
+git commit -m "Complete lab09"
+git tag lab09
+git push origin main
+git push origin lab09
+```

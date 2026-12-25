@@ -31,6 +31,26 @@
 7. Выполните коммит и отправьте ветку на GitHub.
 8. Создайте Pull Request в `main` и примите его после проверки.
 
+## Команды Git
+
+```bash
+git clone <repository-url>
+cd mysite
+git checkout -B lab01
+git add .
+git commit -m "Initialize mysite"
+git push -u origin lab01
+```
+
+Создайте Pull Request из `lab01` в `main` и примите его после проверки. После слияния обновите локальную ветку:
+
+```bash
+git checkout main
+git pull origin main
+```
+
+При создании пустого репозитория добавьте `README.md`, чтобы ветка `main` существовала до первого Pull Request.
+
 ## Индивидуальное задание
 
 Измените содержимое или оформление главной страницы и зафиксируйте изменение отдельным коммитом.
@@ -57,3 +77,21 @@ Git-репозиторий со статическим сайтом и прин�
 
 - разрешите конфликт слияния;
 - настройте GitHub Pages для статической версии.
+
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+Зафиксируйте результат в Git:
+
+```bash
+git add .
+git commit -m "Complete lab01"
+git tag lab01
+git push origin main
+git push origin lab01
+```
+
+Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.

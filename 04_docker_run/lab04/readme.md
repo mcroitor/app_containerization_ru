@@ -20,10 +20,11 @@
 
 ## Обязательная часть
 
-1. Запустите именованный контейнер с публикацией порта:
+1. Запустите именованный контейнер с публикацией порта и переменной окружения:
 
 ```bash
 docker run -d --name mysite-nginx -p 8080:80 \
+  -e APP_ENV=lab04 \
   -v "$PWD/site/static:/usr/share/nginx/html:ro" \
   mysite-nginx:dev
 ```
@@ -41,8 +42,17 @@ docker logs mysite-nginx
 docker exec -it mysite-nginx sh
 ```
 
-5. Остановите, запустите и удалите контейнер.
+5. Остановите, запустите, удалите и снова запустите контейнер:
+
+```bash
+docker stop mysite-nginx
+docker start mysite-nginx
+docker rm -f mysite-nginx
+./scripts/run-nginx.sh
+```
+
 6. Оформите повторяемую команду в `scripts/run-nginx.sh`.
+7. Убедитесь, что после повторного запуска контейнер работает и порт опубликован.
 
 ## Индивидуальное задание
 
@@ -69,3 +79,21 @@ docker exec -it mysite-nginx sh
 
 - передайте переменную окружения;
 - настройте ограничение памяти.
+
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+Зафиксируйте результат в Git:
+
+```bash
+git add .
+git commit -m "Complete lab04"
+git tag lab04
+git push origin main
+git push origin lab04
+```
+
+Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.

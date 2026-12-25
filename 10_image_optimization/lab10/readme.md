@@ -35,6 +35,27 @@ docker build -t mysite-backend:dev -f docker/backend/Dockerfile .
 6. Сравните размеры, слои и время сборки.
 7. Проверьте, что `pdo_mysql` и приложение работают.
 
+Сравните образы:
+
+```bash
+docker image inspect --format '{{.Size}}' mysite-backend:raw
+docker image inspect --format '{{.Size}}' mysite-backend:dev
+docker history mysite-backend:raw
+docker history mysite-backend:dev
+```
+
+Для сравнения времени сборки используйте:
+
+```bash
+time docker build -t mysite-backend:dev -f docker/backend/Dockerfile .
+```
+
+Проверьте функциональность:
+
+```bash
+docker run --rm mysite-backend:dev php -r 'exit(extension_loaded("pdo_mysql") ? 0 : 1);'
+```
+
 ## Индивидуальное задание
 
 Выполните дополнительную обоснованную оптимизацию образа.
@@ -60,3 +81,21 @@ docker build -t mysite-backend:dev -f docker/backend/Dockerfile .
 
 - примените multi-stage сборку;
 - зафиксируйте digest базового образа.
+
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+Зафиксируйте результат в Git:
+
+```bash
+git add .
+git commit -m "Complete lab10"
+git tag lab10
+git push origin main
+git push origin lab10
+```
+
+Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.

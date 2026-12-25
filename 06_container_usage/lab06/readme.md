@@ -28,16 +28,61 @@
 docker network create internal
 ```
 
-2. Запустите backend в сети `internal` с монтированием `site/app`.
+2. Запустите backend в сети `internal`:
+
+```bash
+docker run -d --name backend --network internal \
+  -v "$PWD/site/app:/var/www/html:ro" \
+  mysite-backend:dev
+```
+
 3. Настройте `docker/nginx/default.conf`:
 
 ```nginx
-fastcgi_pass backend:9000;
-fastcgi_param SCRIPT_FILENAME /var/www/html/index.php;
+server {
+    listen 80;
+    server_name _;
+    absolute_redirect off;
+
+    root /var/www/html;
+    index index.html;
+
+    location = / {
+        return 302 /index.php?page=home;
+    }
+
+    location = /index.php {
+        include fastcgi_params;
+        fastcgi_pass backend:9000;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
+    }
+}
 ```
 
-4. Запустите frontend в сети `internal` и опубликуйте порт.
-5. Проверьте динамические страницы и журналы обоих контейнеров.
+`fastcgi_pass backend:9000` использует имя контейнера backend и внутренний порт PHP-FPM. Путь `/var/www/html/index.php` должен существовать в backend-контейнере.
+
+4. Запустите frontend в сети `internal`:
+
+```bash
+docker run -d --name frontend --network internal -p 8080:80 \
+  -v "$PWD/site/static:/var/www/html:ro" \
+  -v "$PWD/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+  mysite-nginx:dev
+```
+
+5. Проверьте динамические страницы и журналы обоих контейнеров:
+
+```bash
+curl -fsS "http://localhost:8080/index.php?page=home"
+docker logs frontend
+docker logs backend
+```
+
 6. Убедитесь, что `/` перенаправляется на `/index.php?page=home`.
 
 ## Индивидуальное задание
@@ -65,3 +110,21 @@ fastcgi_param SCRIPT_FILENAME /var/www/html/index.php;
 
 - настройте `fastcgi_read_timeout`;
 - ограничьте сеть только backend-сервисами.
+
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+Зафиксируйте результат в Git:
+
+```bash
+git add .
+git commit -m "Complete lab06"
+git tag lab06
+git push origin main
+git push origin lab06
+```
+
+Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.
