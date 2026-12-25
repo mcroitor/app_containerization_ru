@@ -1,106 +1,130 @@
-# Лабораторная работа №6: Взаимодействие контейнеров
+# Лабораторная работа №6. Взаимодействие контейнеров
 
-## Цель работы
+## Цель
 
-Выполнив данную работу студент сможет управлять взаимодействием нескольких контейнеров.
+Освоить сетевое взаимодействие nginx и PHP-FPM.
 
-## Задание
+## Пререквизиты
 
-Создать php приложение на базе двух контейнеров: nginx, php-fpm.
+- Lab05;
+- образы nginx и backend;
+- понятие HTTP-запроса.
 
-## Подготовка
+## Исходное состояние
 
-Для выполнения данной работы необходимо иметь установленный на компьютере [Docker](https://www.docker.com/).
+Образ nginx и backend-образ из предыдущих работ.
 
-Для выполнения работы необходимо иметь опыт выполнения лабораторной работы №3.
+## Инструменты
 
-## Выполнение
+- Docker network;
+- готовое PHP-приложение из `site/app`;
+- `docker/nginx/default.conf`.
 
-Создайте репозиторий `containers06` и скопируйте его себе на компьютер.
+## Обязательная часть
 
-В директории `containers06` создайте директорию `mounts/site`. В данную директорию перепишите сайт на php, созданный в рамках предмета по php.
+1. Создайте пользовательскую сеть:
 
-Создайте файл `.gitignore` в корне проекта и добавьте в него строки:
-
-```gitignore
-# Ignore files and directories
-mounts/site/*
+```bash
+docker network create internal
 ```
 
-Создайте в директории `containers06` файл `nginx/default.conf` со следующим содержимым:
+2. Запустите backend в сети `internal`:
+
+```bash
+docker run -d --name backend --network internal \
+  -v "$PWD/site/app:/var/www/html:ro" \
+  mysite-backend:dev
+```
+
+3. Настройте `docker/nginx/default.conf`:
 
 ```nginx
 server {
     listen 80;
     server_name _;
+    absolute_redirect off;
+
     root /var/www/html;
-    index index.php;
-    location / {
-        try_files $uri $uri/ /index.php?$args;
+    index index.html;
+
+    location = / {
+        return 302 /index.php?page=home;
     }
-    location ~ \.php$ {
-        fastcgi_pass backend:9000;
-        fastcgi_index index.php;
-        fastcgi_param SCRIPT_FILENAME $document_root$fastcgi_script_name;
+
+    location = /index.php {
         include fastcgi_params;
+        fastcgi_pass backend:9000;
+        fastcgi_param SCRIPT_FILENAME /var/www/html/index.php;
+        fastcgi_param SCRIPT_NAME /index.php;
+    }
+
+    location / {
+        try_files $uri $uri/ =404;
     }
 }
 ```
 
-## Запуск и тестирование
+`fastcgi_pass backend:9000` использует имя контейнера backend и внутренний порт PHP-FPM. Путь `/var/www/html/index.php` должен существовать в backend-контейнере.
 
-Создайте сеть `internal` для контейнеров.
+4. Запустите frontend в сети `internal`:
 
-Создайте контейнер `backend` со следующими свойствами:
+```bash
+docker run -d --name frontend --network internal -p 8080:80 \
+  -v "$PWD/site/static:/var/www/html:ro" \
+  -v "$PWD/docker/nginx/default.conf:/etc/nginx/conf.d/default.conf:ro" \
+  mysite-nginx:dev
+```
 
-- на базе образа `php:8.4.27-fpm`;
-- к контейнеру примонтирована директория `mounts/site` в `/var/www/html`;
-- работает в сети `internal`.
+5. Проверьте динамические страницы и журналы обоих контейнеров:
 
-Создайте контейнер `frontend` со следующими свойствами:
+```bash
+curl -fsS "http://localhost:8080/index.php?page=home"
+docker logs frontend
+docker logs backend
+```
 
-- на базе образа `nginx:1.23-alpine`;
-- с примонтированной директорией `mounts/site` в `/var/www/html`;
-- с примонтированным файлом `nginx/default.conf` в `/etc/nginx/conf.d/default.conf`;
-- порт 80 контейнера проброшен на порт 80 хоста;
-- работает в сети `internal`.
+6. Убедитесь, что `/` перенаправляется на `/index.php?page=home`.
 
-Проверьте работу сайта в браузере, перейдя по адресу `http://localhost`. Если отображается базовая страница `nginx`, то перегрузите страницу.
+## Индивидуальное задание
 
-## Создание отчета
+Переименуйте backend-контейнер и измените `fastcgi_pass` так, чтобы сайт продолжил работать.
 
-Создайте в папке `containers06` файл `README.md` который содержать пошаговое выполнение проекта. Описание проекта должно содержать:
+## Ожидаемый результат
 
-1. Название лабораторной работы.
-2. Цель работы.
-3. Задание.
-4. Описание выполнения работы с ответами на вопросы.
-5. Выводы.
+Работающий динамический сайт из двух взаимодействующих контейнеров.
 
-Ответьте на вопросы:
+## Самопроверка
 
-1. Каким образом в данном примере контейнеры могут взаимодействовать друг с другом?
-2. Как видят контейнеры друг друга в рамках сети `internal`?
-3. Почему необходимо было переопределять конфигурацию `nginx`?
+```bash
+./check.sh lab06
+```
 
-Выложите проект на GitHub.
+## Критерии завершения
 
-## Представление
+- контейнеры находятся в одной сети;
+- nginx обращается к backend по имени;
+- сайт отдаёт динамические страницы;
+- `check.sh lab06` проходит.
 
-При представлении ответа прикрепите к заданию ссылку на репозиторий.
+## Дополнительные задания
 
-## Оценивание
+- настройте `fastcgi_read_timeout`;
+- ограничьте сеть только backend-сервисами.
 
-- `1 балл` - создан репозиторий `containers06`;
-- `1 балл` - создан файл `.gitignore`;
-- `3 балла` - создан файл `nginx/default.conf`;
-- `1 балл` - наличие цели работы в файле `README.md`
-- `1 балл` - наличие задания в файле `README.md`;
-- `1 балл` - описание создания сети `internal`;
-- `1 балл` - описание создания контейнера `backend`;
-- `1 балл` - описание создания контейнера `frontend`;
-- `3 балла` - наличие ответов на вопросы в файле `README.md`;
-- `3 балла` - наличие выводов в файле `README.md`;
-- `4 балла` - защита работы;
-- `-2 балла` - за каждый день просрочки сдачи;
-- `-10 баллов` - за копирование кода у других студентов.
+## Заготовка
+
+Исходное состояние и команда получения заготовки описаны в [`starter/README.md`](../../starter/README.md).
+
+## Завершение работы
+
+Зафиксируйте результат в Git:
+
+```bash
+git add .
+git commit -m "Complete lab06"
+git tag lab06
+git push origin main
+git push origin lab06
+```
+
+Остановите и удалите контейнеры `frontend` и `backend`, затем удалите сеть `internal`.

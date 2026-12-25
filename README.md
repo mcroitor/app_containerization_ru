@@ -18,20 +18,30 @@
 
 - [словарь терминов](glossary.md)
 
+## Практическая часть
+
+Лабораторные работы образуют один сквозной проект `mysite` — сайт, показывающий страницы из MariaDB. Проект последовательно проходит путь от статического сайта и виртуальной машины до Docker, Compose, CI/CD, оптимизации, секретов и production-релиза.
+
+- 12 лабораторных работ соответствуют 12 темам;
+- каждая работа рассчитана на одно занятие 60 минут;
+- исходные состояния и контрольные точки описаны в [`starter/README.md`](starter/README.md);
+- самопроверка выполняется через `check.sh labNN`;
+- итоговый продукт — релиз `v1.0.0` с двумя опубликованными образами.
+
 ## Темы
 
-1. [Введение / История](01_intro/README.md)
-2. [Виртуализация](02_virtual/README.md)
-3. [Синтаксис Dockerfile](03_dockerfile_i/README.md)
-4. [Запуск контейнеризированных приложений](04_docker_run/README.md)
-5. [Дополнительные директивы Dockerfile](05_dockerfile_ii/README.md) 
-6. [Взаимодействие с контейнером](06_container_usage/README.md)
-7. [Создание кластера контейнеров при помощи Docker Compose](07_docker_compose_i/README.md)
-8. [Особенности настройки кластера контейнеров](08_docker_compose_ii/README.md)
-9. [Непрерывные интеграция и доставка (CI / CD)](09_CI_CD/README.md)
-10. [Оптимизация образа контейнера](10_image_optimization/README.md)
-11. [Управление секретами](11_secrets_management/README.md)
-12. [Рекомендации при разработке контейнеров](12_best_practicies/README.md)
+1. [Введение / История](01_intro/README.md) — [lab01](01_intro/lab01/readme.md)
+2. [Виртуализация](02_virtual/README.md) — [lab02](02_virtual/lab02/readme.md)
+3. [Синтаксис Dockerfile](03_dockerfile_i/README.md) — [lab03](03_dockerfile_i/lab03/readme.md)
+4. [Запуск контейнеризированных приложений](04_docker_run/README.md) — [lab04](04_docker_run/lab04/readme.md)
+5. [Дополнительные директивы Dockerfile](05_dockerfile_ii/README.md) — [lab05](05_dockerfile_ii/lab05/readme.md)
+6. [Взаимодействие с контейнером](06_container_usage/README.md) — [lab06](06_container_usage/lab06/readme.md)
+7. [Создание кластера контейнеров при помощи Docker Compose](07_docker_compose_i/README.md) — [lab07](07_docker_compose_i/lab07/readme.md)
+8. [Особенности настройки кластера контейнеров](08_docker_compose_ii/README.md) — [lab08](08_docker_compose_ii/lab08/readme.md)
+9. [Непрерывные интеграция и доставка (CI / CD)](09_CI_CD/README.md) — [lab09](09_CI_CD/lab09/readme.md)
+10. [Оптимизация образа контейнера](10_image_optimization/README.md) — [lab10](10_image_optimization/lab10/readme.md)
+11. [Управление секретами](11_secrets_management/README.md) — [lab11](11_secrets_management/lab11/readme.md)
+12. [Рекомендации при разработке контейнеров](12_best_practicies/README.md) — [lab12](12_best_practicies/lab12/readme.md)
 
 ## Дополнительные материалы
 
