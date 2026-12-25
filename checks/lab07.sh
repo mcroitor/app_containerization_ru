@@ -12,6 +12,8 @@ check_compose_config
 if [ "${CHECK_RUNTIME:-1}" = "1" ]; then
     check_http_pages
     check_db_count
+else
+    skip_runtime
 fi
 
-pass "lab07 checks passed"
+finish_runtime "lab07"

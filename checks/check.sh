@@ -4,12 +4,27 @@ set -euo pipefail
 SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 ROOT_DIR="$(cd "${SCRIPT_DIR}/.." && pwd)"
 
-if [ -z "${PROJECT_DIR:-}" ]; then
-    if [ -d "${ROOT_DIR}/reference/mysite" ]; then
-        PROJECT_DIR="${ROOT_DIR}/reference/mysite"
-    else
-        PROJECT_DIR="$(pwd)"
-    fi
+PROJECT_DIR="${PROJECT_DIR:-$(pwd)}"
+if [ ! -d "${PROJECT_DIR}" ]; then
+    printf 'FAIL: project directory does not exist: %s\n' "${PROJECT_DIR}" >&2
+    exit 1
+fi
+PROJECT_DIR="$(cd "${PROJECT_DIR}" && pwd)"
+export PROJECT_DIR
+
+case "${CHECK_RUNTIME:-1}" in
+    0|1) ;;
+    *)
+        printf 'FAIL: CHECK_RUNTIME must be 0 or 1, got: %s\n' "${CHECK_RUNTIME}" >&2
+        exit 2
+        ;;
+esac
+
+printf 'Project: %s\n' "${PROJECT_DIR}"
+if [ "${CHECK_RUNTIME:-1}" = "0" ]; then
+    printf 'Runtime checks: disabled\n'
+else
+    printf 'Runtime checks: enabled\n'
 fi
 
 case "${1:-}" in
