@@ -171,3 +171,5 @@ git tag lab09
 git push origin main
 git push origin lab09
 ```
+
+Перед завершением остановите локальный стек: `docker compose down`, не удаляя том `db_data`.

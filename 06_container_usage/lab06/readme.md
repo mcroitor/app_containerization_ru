@@ -127,4 +127,4 @@ git push origin main
 git push origin lab06
 ```
 
-Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.
+Остановите и удалите контейнеры `frontend` и `backend`, затем удалите сеть `internal`.

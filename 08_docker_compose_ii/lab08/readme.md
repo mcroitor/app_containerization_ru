@@ -99,4 +99,4 @@ git push origin main
 git push origin lab08
 ```
 
-Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.
+Перед завершением выполните `docker compose down`, не удаляя том `db_data`.

@@ -98,4 +98,4 @@ git push origin main
 git push origin lab10
 ```
 
-Перед завершением освободите ресурсы: остановите временные контейнеры, VM или Compose-стек, не удаляя том `db_data`.
+Остановите временные контейнеры. Образы `mysite-backend:raw` и `mysite-backend:dev` оставьте для сравнения.
