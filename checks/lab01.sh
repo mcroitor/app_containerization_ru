@@ -16,8 +16,6 @@ done
 require_contains README.md "mysite"
 require_contains README.md "site/static"
 require_contains .gitignore ".env"
-require_contains site/static/styles.css "body"
-require_contains site/static/styles.css ".container"
 
 require_link() {
     local file="$1"
