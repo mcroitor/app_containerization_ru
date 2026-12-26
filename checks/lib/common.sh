@@ -140,24 +140,33 @@ check_db_count() {
     require_docker
 
     local cid envs name user password password_file
+
+    read_env() {
+        printf '%s\n' "${envs}" | sed -n "s/^$1=//p" | head -n1
+    }
+
     cid="$(compose ps -q database)" || fail "cannot find database container"
     [ -n "${cid}" ] || fail "database container is not running"
 
     envs="$(docker inspect --format '{{range .Config.Env}}{{println .}}{{end}}' "${cid}")" \
         || fail "cannot inspect database container"
 
-    name="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_DATABASE=//p' | head -n1)"
-    user="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_USER=//p' | head -n1)"
-    password="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_PASSWORD=//p' | head -n1)"
-    password_file="$(printf '%s\n' "${envs}" | sed -n 's/^MYSQL_PASSWORD_FILE=//p' | head -n1)"
+    name="$(read_env MYSQL_DATABASE)"
+    [ -n "${name}" ] || name="$(read_env MARIADB_DATABASE)"
+    user="$(read_env MYSQL_USER)"
+    [ -n "${user}" ] || user="$(read_env MARIADB_USER)"
+    password="$(read_env MYSQL_PASSWORD)"
+    [ -n "${password}" ] || password="$(read_env MARIADB_PASSWORD)"
+    password_file="$(read_env MYSQL_PASSWORD_FILE)"
+    [ -n "${password_file}" ] || password_file="$(read_env MARIADB_PASSWORD_FILE)"
 
     if [ -n "${password_file}" ]; then
         password="$(MSYS_NO_PATHCONV=1 docker exec "${cid}" cat "${password_file}" 2>/dev/null | tr -d '\r\n')" \
             || fail "cannot read database password file"
     fi
 
-    [ -n "${name}" ] || fail "MYSQL_DATABASE is not configured"
-    [ -n "${user}" ] || fail "MYSQL_USER is not configured"
+    [ -n "${name}" ] || fail "MYSQL_DATABASE/MARIADB_DATABASE is not configured"
+    [ -n "${user}" ] || fail "MYSQL_USER/MARIADB_USER is not configured"
     [ -n "${password}" ] || fail "database password is not configured"
 
     local count

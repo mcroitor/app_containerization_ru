@@ -5,7 +5,7 @@ require_file compose.prod.yaml
 require_file docs/architecture.md
 require_file docs/runbook.md
 require_file check.sh
-require_git_tag v1.0.0
+require_git_tag v1.0.1
 require_no_tracked_secrets
 check_compose_prod_config
 
