@@ -51,16 +51,35 @@
 2. Перенесите свои изменения в этот каталог.
 3. Добавьте материалы текущей лабораторной через `bootstrap.sh`.
 4. Выполните текущую лабораторную.
-5. Зафиксируйте результат коммитом и тегом.
+5. Зафиксируйте результат коммитом, Pull Request и тегом после слияния.
+
+## Git-процесс
+
+Каждая лабораторная выполняется в отдельной ветке `work/labNN`. Перед началом работы создайте ветку:
+
+```bash
+git switch -c work/labNN
+```
+
+Тег `labNN` создаётся после слияния Pull Request, а не до него. Для команд `git switch` нужен Git 2.23 или новее.
 
 ## Завершение лабораторной
 
 ```bash
 git add .
 git commit -m "Complete labNN"
+git push -u origin work/labNN
+```
+
+Создайте Pull Request из `work/labNN` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag labNN
-git push origin main
-git push origin labNN
+git push origin tag labNN
 ```
 
 Перед завершением освободите ресурсы:

@@ -21,6 +21,14 @@ nginx и PHP-FPM, взаимодействующие через сеть Docker.
 - `compose.yaml`;
 - `sql/schema.sql`, `sql/seed.sql`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab07`:
+
+```bash
+git switch -c work/lab07
+```
+
 ## Обязательная часть
 
 1. Создайте `compose.yaml`.
@@ -147,9 +155,18 @@ curl -fsS "http://localhost:8080/index.php?page=persistence"
 ```bash
 git add .
 git commit -m "Complete lab07"
+git push -u origin work/lab07
+```
+
+Создайте Pull Request из `work/lab07` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab07
-git push origin main
-git push origin lab07
+git push origin tag lab07
 ```
 
 Перед завершением выполните `docker compose down`, не удаляя том `db_data`.

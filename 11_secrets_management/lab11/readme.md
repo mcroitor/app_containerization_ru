@@ -20,6 +20,14 @@
 - `scripts/init-secrets.sh`;
 - `secrets/README.md`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab11`:
+
+```bash
+git switch -c work/lab11
+```
+
 ## Обязательная часть
 
 1. Проанализируйте текущий способ передачи пароля.
@@ -104,9 +112,18 @@ database:
 ```bash
 git add .
 git commit -m "Complete lab11"
+git push -u origin work/lab11
+```
+
+Создайте Pull Request из `work/lab11` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab11
-git push origin main
-git push origin lab11
+git push origin tag lab11
 ```
 
 Перед завершением выполните `docker compose down`, не удаляя том `db_data`.

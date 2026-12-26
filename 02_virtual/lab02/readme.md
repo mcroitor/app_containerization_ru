@@ -21,6 +21,14 @@
 - SSH-клиент;
 - `scp`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab02`:
+
+```bash
+git switch -c work/lab02
+```
+
 ## Обязательная часть
 
 1. Получите подготовленный `alpine-base.qcow2` у преподавателя.
@@ -103,9 +111,18 @@ VM_URL=http://localhost:8080 ./check.sh lab02
 ```bash
 git add .
 git commit -m "Complete lab02"
+git push -u origin work/lab02
+```
+
+Создайте Pull Request из `work/lab02` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab02
-git push origin main
-git push origin lab02
+git push origin tag lab02
 ```
 
 Перед завершением остановите VM командой `poweroff` и освободите порты `8080` и `2222`.

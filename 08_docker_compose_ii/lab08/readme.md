@@ -20,6 +20,14 @@
 - healthcheck;
 - Docker networks.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab08`:
+
+```bash
+git switch -c work/lab08
+```
+
 ## Обязательная часть
 
 1. Вынесите параметры в `.env.example` и `.env`.
@@ -94,9 +102,18 @@ curl -fsS "http://localhost:8080/index.php?page=home"
 ```bash
 git add .
 git commit -m "Complete lab08"
+git push -u origin work/lab08
+```
+
+Создайте Pull Request из `work/lab08` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab08
-git push origin main
-git push origin lab08
+git push origin tag lab08
 ```
 
 Перед завершением выполните `docker compose down`, не удаляя том `db_data`.
