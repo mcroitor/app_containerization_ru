@@ -18,7 +18,7 @@
 
 - `compose.prod.yaml`;
 - опубликованные образы GHCR;
-- Git-тег `v1.0.0`.
+- Git-тег `v1.0.1`.
 
 ## Обязательная часть
 
@@ -42,7 +42,7 @@ name: mysite
 
 services:
   frontend:
-    image: ghcr.io/<owner>/mysite-nginx:v1.0.0
+    image: ghcr.io/<owner>/mysite-nginx:v1.0.1
     ports:
       - "8080:80"
     depends_on:
@@ -50,7 +50,7 @@ services:
     networks: [frontend, backend]
 
   backend:
-    image: ghcr.io/<owner>/mysite-backend:v1.0.0
+    image: ghcr.io/<owner>/mysite-backend:v1.0.1
     environment:
       DB_HOST: database
       DB_NAME: mysite
@@ -92,12 +92,12 @@ SQL-скрипты инициализации не являются bind mount �
 4. Исключите bind mounts исходного кода и статических файлов.
 5. Подготовьте `README.md`, `docs/architecture.md`, `docs/runbook.md`.
 6. Зафиксируйте изменения в Git.
-7. Создайте и отправьте тег `v1.0.0`:
+7. Создайте и отправьте тег `v1.0.1`:
 
 ```bash
-git tag v1.0.0
+git tag v1.0.1
 git push origin main
-git push origin v1.0.0
+git push origin v1.0.1
 ```
 
 8. Дождитесь успешной публикации обоих образов в GHCR.
@@ -116,7 +116,7 @@ docker compose -f compose.prod.yaml up -d
 
 ## Ожидаемый результат
 
-Воспроизводимый релиз `v1.0.0` с двумя опубликованными образами.
+Воспроизводимый релиз `v1.0.1` с двумя опубликованными образами.
 
 ## Самопроверка
 
@@ -136,7 +136,7 @@ CHECK_RUNTIME=0 ./check.sh lab12
 - нет bind mounts исходного кода;
 - backend не работает от root;
 - сайт и MariaDB доступны;
-- есть тег `v1.0.0`;
+- есть тег `v1.0.1`;
 - `check.sh lab12` проходит.
 
 ## Дополнительные задания
@@ -153,7 +153,7 @@ CHECK_RUNTIME=0 ./check.sh lab12
 
 ## Завершение работы
 
-Все изменения должны быть зафиксированы и включены в тег `v1.0.0` до публикации. Если после создания тега появились новые изменения, создайте новый тег версии.
+Все изменения должны быть зафиксированы и включены в тег `v1.0.1` до публикации. Если после создания тега появились новые изменения, создайте новый тег версии.
 
 ```bash
 docker compose -f compose.prod.yaml down

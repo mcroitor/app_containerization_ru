@@ -30,7 +30,7 @@
 2. **Dockerfile:** `docker/nginx/Dockerfile`, `docker/backend/Dockerfile`, `docker/backend/Dockerfile.raw`.
 3. **Теги GHCR:** `ghcr.io/<owner>/mysite-nginx:<version>` и `ghcr.io/<owner>/mysite-backend:<version>`; в `main` — SHA, для релиза — semver и SHA.
 4. **Размещение материалов:** `starter/` в каждой лабораторной, `reference/mysite` как Git submodule, `teacher/`, `checks/`.
-5. **Эталонный проект:** отдельный публичный GitHub-репозиторий `mcroitor/app_containerization_mysite`, подключённый как submodule; собственные теги `lab01`–`lab12` и `v1.0.0`.
+5. **Эталонный проект:** отдельный публичный GitHub-репозиторий `mcroitor/app_containerization_mysite`, подключённый как submodule; собственные теги `lab01`–`lab12` и `v1.0.1`.
 6. **Секреты Lab11:** сохранить существующий учебный пароль и пользователя, изменить только способ передачи; файлы `secrets/db_password.txt` и `secrets/db_root_password.txt`, создаются `scripts/init-secrets.sh`.
 7. **Статика:** `site/static` и `site/app`; nginx получает статику, backend — PHP-код; `/` перенаправляется на `/index.php?page=home`.
 8. **Compose:** сервисы `frontend`, `backend`, `database`; `name: mysite`; том `db_data`; production использует тот же проект и том.
@@ -77,8 +77,8 @@
 
 Фактические результаты:
 
-- CI на `main` и теге `v1.0.0` прошёл;
-- опубликованы `ghcr.io/mcroitor/mysite-nginx:v1.0.0` и `ghcr.io/mcroitor/mysite-backend:v1.0.0`;
+- CI на `main` и теге `v1.0.1` прошёл;
+- опубликованы `ghcr.io/mcroitor/mysite-nginx:v1.0.1` и `ghcr.io/mcroitor/mysite-backend:v1.0.1`;
 - `compose.prod.yaml` запускается из опубликованных образов;
 - backend работает от `www-data`;
 - страница, добавленная до перехода в production, сохранилась после `down`/`up`;
@@ -183,7 +183,7 @@
 - non-root backend `www-data`;
 - `tests/smoke.sh` и `check.sh`;
 - публикация обоих образов в GHCR;
-- CI на `main` и теге `v1.0.0`.
+- CI на `main` и теге `v1.0.1`.
 
 Следующий практический шаг — **Этап 5: сформировать 12 последовательных состояний** на основе проверенного `reference/mysite`.
 
