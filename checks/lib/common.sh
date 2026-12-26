@@ -34,6 +34,10 @@ require_file() {
     [ -f "${PROJECT_DIR}/$1" ] || fail "missing file: $1"
 }
 
+require_nonempty() {
+    [ -s "${PROJECT_DIR}/$1" ] || fail "file is empty or missing: $1"
+}
+
 require_dir() {
     [ -d "${PROJECT_DIR}/$1" ] || fail "missing directory: $1"
 }
