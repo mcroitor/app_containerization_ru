@@ -19,6 +19,14 @@ Backend-образ из Lab05 и CI/CD из Lab09.
 - `docker/backend/Dockerfile`;
 - `.dockerignore`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab10`:
+
+```bash
+git switch -c work/lab10
+```
+
 ## Обязательная часть
 
 1. Сохраните исходный Dockerfile как `Dockerfile.raw`.
@@ -93,9 +101,18 @@ docker run --rm mysite-backend:dev php -r 'exit(extension_loaded("pdo_mysql") ? 
 ```bash
 git add .
 git commit -m "Complete lab10"
+git push -u origin work/lab10
+```
+
+Создайте Pull Request из `work/lab10` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab10
-git push origin main
-git push origin lab10
+git push origin tag lab10
 ```
 
 Остановите временные контейнеры. Образы `mysite-backend:raw` и `mysite-backend:dev` оставьте для сравнения.

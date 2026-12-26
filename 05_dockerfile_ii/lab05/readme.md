@@ -19,6 +19,14 @@
 - `php:8.4.27-fpm-bookworm`;
 - Docker.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab05`:
+
+```bash
+git switch -c work/lab05
+```
+
 ## Обязательная часть
 
 1. Создайте `docker/backend/Dockerfile`:
@@ -88,9 +96,18 @@ docker run --rm mysite-backend:dev php -m | grep pdo_mysql
 ```bash
 git add .
 git commit -m "Complete lab05"
+git push -u origin work/lab05
+```
+
+Создайте Pull Request из `work/lab05` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab05
-git push origin main
-git push origin lab05
+git push origin tag lab05
 ```
 
 Остановите временные контейнеры. Образ `mysite-backend:dev` оставьте для Lab06.

@@ -21,6 +21,14 @@
 - GHCR;
 - `tests/smoke.sh`, `tests/tests.php`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab09`:
+
+```bash
+git switch -c work/lab09
+```
+
 ## Обязательная часть
 
 1. Создайте `.github/workflows/ci.yml`.
@@ -29,7 +37,7 @@
 4. Запустите smoke- и PHP-тесты.
 5. Останавливайте workflow при ошибке тестов.
 6. Публикуйте проверенные образы в GHCR только для `main` и релизных тегов.
-7. Откройте Pull Request и убедитесь, что job `test` проходит.
+7. После выполнения работы откройте Pull Request и убедитесь, что job `test` проходит.
 
 ### Заготовка workflow
 
@@ -96,21 +104,9 @@ ghcr.io/<owner>/mysite-backend
 
 Job `publish` собирает образы повторно после `test`. Это допустимое учебное упрощение, но проверенные и опубликованные образы не гарантируют побайтовую идентичность. Версии зависимостей фиксируются в `versions.env`.
 
-### Работа с Pull Request
+### Ветка и Pull Request
 
-```bash
-git checkout -b lab09
-git add .
-git commit -m "Add CI workflow"
-git push -u origin lab09
-```
-
-Создайте Pull Request в `main`, дождитесь успешного `test`, затем выполните слияние. После слияния обновите локальную ветку:
-
-```bash
-git checkout main
-git pull origin main
-```
+Работа выполняется в ветке `work/lab09`, она создаётся в разделе «Git-процесс». Pull Request в `main` создаётся после выполнения работы. При создании PR GitHub Actions запускает job `test`; слияние выполняется через **Create a merge commit**.
 
 Публикация в GHCR выполняется только для `main` или релизного тега, не для PR.
 
@@ -167,9 +163,18 @@ docker compose exec -T backend php /var/www/tests/tests.php
 ```bash
 git add .
 git commit -m "Complete lab09"
+git push -u origin work/lab09
+```
+
+Создайте Pull Request из `work/lab09` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab09
-git push origin main
-git push origin lab09
+git push origin tag lab09
 ```
 
 Перед завершением остановите локальный стек: `docker compose down`, не удаляя том `db_data`.

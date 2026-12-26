@@ -18,6 +18,14 @@
 - Docker;
 - `scripts/run-nginx.sh`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab04`:
+
+```bash
+git switch -c work/lab04
+```
+
 ## Обязательная часть
 
 1. Запустите именованный контейнер с публикацией порта и переменной окружения:
@@ -95,9 +103,18 @@ docker ps --filter name=mysite-nginx
 ```bash
 git add .
 git commit -m "Complete lab04"
+git push -u origin work/lab04
+```
+
+Создайте Pull Request из `work/lab04` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab04
-git push origin main
-git push origin lab04
+git push origin tag lab04
 ```
 
 Перед завершением остановите и удалите контейнер `mysite-nginx`; образ оставьте для следующих работ.

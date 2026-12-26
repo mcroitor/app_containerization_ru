@@ -18,7 +18,15 @@
 
 - `compose.prod.yaml`;
 - опубликованные образы GHCR;
-- Git-тег `v1.0.1`.
+- Git-теги `lab12` и `v1.0.1`.
+
+## Git-процесс
+
+Работа выполняется в ветке `work/lab12`:
+
+```bash
+git switch -c work/lab12
+```
 
 ## Обязательная часть
 
@@ -92,12 +100,15 @@ SQL-скрипты инициализации не являются bind mount �
 4. Исключите bind mounts исходного кода и статических файлов.
 5. Подготовьте `README.md`, `docs/architecture.md`, `docs/runbook.md`.
 6. Зафиксируйте изменения в Git.
-7. Создайте и отправьте тег `v1.0.1`:
+7. Создайте Pull Request из `work/lab12` в `main`, дождитесь успешного `test` и слейте его через **Create a merge commit**. После слияния создайте учебный тег `lab12` и релизный тег `v1.0.1`:
 
 ```bash
+git switch main
+git pull origin main
+git tag lab12
+git push origin tag lab12
 git tag v1.0.1
-git push origin main
-git push origin v1.0.1
+git push origin tag v1.0.1
 ```
 
 8. Дождитесь успешной публикации обоих образов в GHCR.
@@ -116,7 +127,7 @@ docker compose -f compose.prod.yaml up -d
 
 ## Ожидаемый результат
 
-Воспроизводимый релиз `v1.0.1` с двумя опубликованными образами.
+Воспроизводимый релиз `v1.0.1` с двумя опубликованными образами и учебным тегом `lab12`.
 
 ## Самопроверка
 
@@ -136,7 +147,7 @@ CHECK_RUNTIME=0 ./check.sh lab12
 - нет bind mounts исходного кода;
 - backend не работает от root;
 - сайт и MariaDB доступны;
-- есть тег `v1.0.1`;
+- есть теги `lab12` и `v1.0.1`;
 - `check.sh lab12` проходит.
 
 ## Дополнительные задания

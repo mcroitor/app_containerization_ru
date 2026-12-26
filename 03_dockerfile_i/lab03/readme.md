@@ -20,6 +20,14 @@
 - `nginx:1.31.11-alpine3.24`;
 - `versions.env`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab03`:
+
+```bash
+git switch -c work/lab03
+```
+
 ## Обязательная часть
 
 1. Создайте `versions.env` с версией базового образа.
@@ -103,9 +111,18 @@ docker build --build-arg "NGINX_IMAGE=${NGINX_IMAGE}" \
 ```bash
 git add .
 git commit -m "Complete lab03"
+git push -u origin work/lab03
+```
+
+Создайте Pull Request из `work/lab03` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab03
-git push origin main
-git push origin lab03
+git push origin tag lab03
 ```
 
 Остановите и удалите контейнер, если запускали его в foreground. Образ `mysite-nginx:dev` оставьте для Lab04.

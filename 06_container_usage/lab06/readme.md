@@ -20,6 +20,14 @@
 - готовое PHP-приложение из `site/app`;
 - `docker/nginx/default.conf`.
 
+## Git-процесс
+
+Работа выполняется в ветке `work/lab06`:
+
+```bash
+git switch -c work/lab06
+```
+
 ## Обязательная часть
 
 1. Создайте пользовательскую сеть:
@@ -122,9 +130,18 @@ docker logs backend
 ```bash
 git add .
 git commit -m "Complete lab06"
+git push -u origin work/lab06
+```
+
+Создайте Pull Request из `work/lab06` в `main`, выберите **Create a merge commit** и слейте его.
+
+После слияния обновите `main` и создайте тег:
+
+```bash
+git switch main
+git pull origin main
 git tag lab06
-git push origin main
-git push origin lab06
+git push origin tag lab06
 ```
 
 Остановите и удалите контейнеры `frontend` и `backend`, затем удалите сеть `internal`.
