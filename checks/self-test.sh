@@ -43,9 +43,72 @@ printf '4. positive Lab01 fixture\n'
 good="${tmp_dir}/good"
 mkdir -p "${good}/site/static"
 git -C "${good}" init -q
-touch "${good}/README.md" "${good}/.gitignore"
-touch "${good}/site/static/index.html" "${good}/site/static/styles.css"
-touch "${good}/site/static/about.html" "${good}/site/static/contacts.html"
+git -C "${good}" config user.email "test@example.com"
+git -C "${good}" config user.name "Test"
+
+cat > "${good}/README.md" <<'README'
+# mysite
+
+Учебный статический сайт.
+
+## Структура
+
+- `site/static/index.html` — главная;
+- `site/static/about.html` — о проекте;
+- `site/static/contacts.html` — контакты;
+- `site/static/styles.css` — оформление.
+
+## Запуск
+
+```bash
+cd site/static
+python -m http.server 8000
+```
+README
+
+printf '.env\n.DS_Store\n*.log\n' > "${good}/.gitignore"
+
+cat > "${good}/site/static/styles.css" <<'CSS'
+body { margin: 0; font-family: system-ui, sans-serif; }
+.container { width: min(960px, 100% - 2rem); margin: 0 auto; }
+CSS
+
+make_page() {
+    local file="$1"
+    local title="$2"
+    local heading="$3"
+    cat > "${good}/site/static/${file}" <<HTML
+<!doctype html>
+<html lang="ru">
+<head>
+    <meta charset="utf-8">
+    <title>${title}</title>
+    <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+    <header><nav>
+        <a href="index.html">Главная</a>
+        <a href="about.html">О проекте</a>
+        <a href="contacts.html">Контакты</a>
+    </nav></header>
+    <main>
+        <h1>${heading}</h1>
+        <p>Первый содержательный абзац.</p>
+        <p>Второй содержательный абзац.</p>
+        <p>Третий содержательный абзац.</p>
+    </main>
+    <footer><p>Учебный проект mysite.</p></footer>
+</body>
+</html>
+HTML
+}
+
+make_page index.html "mysite — главная" "mysite"
+make_page about.html "mysite — о проекте" "О проекте"
+make_page contacts.html "mysite — контакты" "Контакты"
+
+git -C "${good}" add .
+git -C "${good}" commit -q -m "fixture"
 
 output="$(run_expect 0 env PROJECT_DIR="${good}" CHECK_RUNTIME=0 "${CHECK}" lab01)"
 printf '%s' "${output}" | grep -q 'static checks passed' \
